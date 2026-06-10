@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sangam — Synastry Reading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deepest: #0a0807;
+    --bg-deep: #14110e;
+    --bg-card: #1a1612;
+    --bg-card-elevated: #211c17;
+    --gold: #c9a96a;
+    --gold-bright: #e6c787;
+    --gold-soft: #a08552;
+    --gold-deep: #6b5532;
+    --cream: #f4ead5;
+    --cream-dim: #d4c9b0;
+    --cream-muted: #8a7e66;
+    --line: rgba(201, 169, 106, 0.18);
+    --line-soft: rgba(201, 169, 106, 0.08);
+    --shadow-glow: 0 0 60px rgba(201, 169, 106, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: #000;
+    font-family: 'Inter', sans-serif;
+    color: var(--cream);
+    overflow: hidden;
+    height: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  /* Phone frame */
+  .phone {
+    width: 390px;
+    height: 844px;
+    max-height: 95vh;
+    background: var(--bg-deepest);
+    border-radius: 48px;
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 0 0 2px #1a1612,
+      0 0 0 4px #2a2218,
+      0 40px 120px rgba(0,0,0,0.8),
+      0 0 80px rgba(201, 169, 106, 0.06);
+  }
+
+  /* Notch */
+  .notch {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 32px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 1000;
+  }
+
+  /* Status bar */
+  .status-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 54px;
+    padding: 18px 32px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cream);
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  .status-bar .right { display: flex; gap: 6px; align-items: center; }
+  .status-bar svg { display: block; }
+
+  /* Diamond lattice background */
+  .lattice-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(135deg, transparent 49.5%, rgba(201, 169, 106, 0.04) 49.5%, rgba(201, 169, 106, 0.04) 50.5%, transparent 50.5%),
+      linear-gradient(45deg, transparent 49.5%, rgba(201, 169, 106, 0.04) 49.5%, rgba(201, 169, 106, 0.04) 50.5%, transparent 50.5%);
+    background-size: 40px 40px;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none;
+  }
+
+  /* Screen system */
+  .screens {
+    position: absolute;
+    inset: 0;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+  }
+
+  .screen.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 10;
+  }
+
+  .screen-inner {
+    position: absolute;
+    inset: 0;
+    padding: 64px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .screen-inner::-webkit-scrollbar { display: none; }
+
+  /* Top nav */
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    padding-top: 8px;
+  }
+
+  .nav-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--line-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cream-dim);
+    cursor: pointer;
+    transition: all 200ms ease;
+    backdrop-filter: blur(20px);
+  }
+  .nav-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.08); }
+
+  .nav-label {
+    font-family: 'Fraunces', serif;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 400;
+  }
+
+  /* === SCREEN 1: ENTRY === */
+  .entry-hero {
+    text-align: center;
+    margin-top: 12px;
+    margin-bottom: 32px;
+  }
+
+  .feature-name {
+    font-family: 'Fraunces', serif;
+    font-size: 56px;
+    font-weight: 400;
+    color: var(--cream);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+  }
+  .feature-name em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--gold-bright);
+  }
+
+  .feature-subtitle {
+    font-size: 14px;
+    color: var(--cream-muted);
+    line-height: 1.6;
+    max-width: 280px;
+    margin: 0 auto;
+    letter-spacing: 0.01em;
+  }
+
+  /* Two-chart visual */
+  .charts-tableau {
+    position: relative;
+    height: 240px;
+    margin: 28px 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chart-mandala {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+  }
+  .chart-mandala.left { left: 24px; transform: rotate(-8deg); }
+  .chart-mandala.right { right: 24px; transform: rotate(8deg); }
+
+  .chart-ring {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    position: relative;
+    background: radial-gradient(circle, rgba(201,169,106,0.08) 0%, transparent 70%);
+  }
+  .chart-ring::before, .chart-ring::after {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    border: 1px solid var(--line-soft);
+  }
+  .chart-ring::after { inset: 24px; }
+
+  .chart-glyph {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Fraunces', serif;
+    font-size: 38px;
+    color: var(--gold-bright);
+    font-style: italic;
+  }
+
+  .chart-orbit-dot {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  .confluence-mark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--bg-deep) 0%, var(--bg-deepest) 100%);
+    border: 1px solid var(--gold-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 30px rgba(201,169,106,0.3), inset 0 0 20px rgba(201,169,106,0.1);
+    z-index: 5;
+  }
+  .confluence-mark::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--gold-bright);
+    border-radius: 50%;
+    box-shadow: 0 0 16px var(--gold-bright);
+  }
+
+  /* Input rows */
+  .input-section { margin-bottom: 24px; }
+
+  .section-label {
+    font-family: 'Fraunces', serif;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .person-card {
+    background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .person-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--gold-bright), var(--gold-deep));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    color: var(--bg-deepest);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .person-info { flex: 1; }
+  .person-name { font-size: 15px; font-weight: 500; color: var(--cream); margin-bottom: 2px; letter-spacing: 0.01em; }
+  .person-detail { font-size: 12px; color: var(--cream-muted); letter-spacing: 0.02em; }
+
+  .person-card.empty {
+    cursor: pointer;
+    border-style: dashed;
+    border-color: var(--line);
+    transition: all 200ms ease;
+  }
+  .person-card.empty:active { transform: scale(0.99); background: var(--bg-card-elevated); }
+
+  .person-card.empty .person-avatar {
+    background: transparent;
+    border: 1px dashed var(--gold-soft);
+    color: var(--gold-soft);
+  }
+
+  .reflection-quote {
+    text-align: center;
+    margin: 22px 0 28px;
+    padding: 0 20px;
+  }
+  .reflection-quote p {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--cream-muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* Primary button */
+  .primary-btn {
+    background: linear-gradient(180deg, #d4b478 0%, #a18248 100%);
+    color: var(--bg-deepest);
+    border: none;
+    width: 100%;
+    padding: 18px;
+    border-radius: 16px;
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 150ms ease;
+    box-shadow: 0 8px 24px rgba(201,169,106,0.25), inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .primary-btn:active { transform: scale(0.98); }
+  .primary-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .secondary-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--cream-dim);
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 150ms ease;
+  }
+  .secondary-btn:active { transform: scale(0.98); background: rgba(255,255,255,0.03); }
+
+  /* === SCREEN 2: DETAILS INPUT === */
+  .form-block {
+    background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 24px;
+    margin-bottom: 18px;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .form-row:last-child { border-bottom: none; padding-bottom: 4px; }
+  .form-row:first-child { padding-top: 4px; }
+
+  .form-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--cream-muted);
+    font-weight: 500;
+  }
+
+  .form-input {
+    background: transparent;
+    border: none;
+    color: var(--cream);
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 400;
+    outline: none;
+    width: 100%;
+    padding: 0;
+  }
+  .form-input::placeholder { color: var(--cream-muted); font-style: italic; opacity: 0.6; }
+
+  /* === SCREEN 3: ANALYSIS === */
+  .analysis-screen .screen-inner {
+    justify-content: center;
+    align-items: center;
+    padding: 64px 28px;
+  }
+
+  .analysis-mandala {
+    width: 280px;
+    height: 280px;
+    position: relative;
+    margin-bottom: 60px;
+  }
+
+  .analysis-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--gold-soft);
+  }
+  .analysis-ring.r2 { inset: 30px; border-color: var(--line); animation: spin-slow 24s linear infinite reverse; }
+  .analysis-ring.r3 { inset: 60px; border-color: var(--line-soft); animation: spin-slow 18s linear infinite; }
+  .analysis-ring.r4 { inset: 90px; border-color: var(--gold-soft); }
+
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .analysis-ring.r1 {
+    animation: spin-slow 30s linear infinite;
+  }
+
+  .analysis-ring .tick {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--gold-bright);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--gold-bright);
+  }
+  .analysis-ring.r1 .tick:nth-child(1) { top: -2px; left: 50%; transform: translateX(-50%); }
+  .analysis-ring.r1 .tick:nth-child(2) { bottom: -2px; left: 50%; transform: translateX(-50%); }
+  .analysis-ring.r1 .tick:nth-child(3) { left: -2px; top: 50%; transform: translateY(-50%); }
+  .analysis-ring.r1 .tick:nth-child(4) { right: -2px; top: 50%; transform: translateY(-50%); }
+
+  .analysis-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--gold-bright) 0%, var(--gold-deep) 70%, transparent 100%);
+    box-shadow: 0 0 40px rgba(230, 199, 135, 0.5);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  }
+
+  .analysis-text {
+    text-align: center;
+    max-width: 280px;
+  }
+  .analysis-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    color: var(--cream);
+    margin-bottom: 14px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+  .analysis-status {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--gold-bright);
+    min-height: 22px;
+    transition: opacity 400ms ease;
+    font-weight: 300;
+  }
+
+  /* === SCREEN 4: THE READING === */
+  .reading-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .reading-eyebrow {
+    font-family: 'Fraunces', serif;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .reading-names {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    color: var(--cream);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .reading-names em { font-style: italic; color: var(--gold-bright); font-weight: 300; }
+
+  .reading-date {
+    font-size: 11px;
+    color: var(--cream-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .reading-divider {
+    width: 40px;
+    height: 1px;
+    background: var(--gold-soft);
+    margin: 20px auto;
+  }
+
+  .reading-body {
+    background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 28px 24px;
+    margin-bottom: 16px;
+  }
+
+  .reading-body p {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--cream-dim);
+    margin-bottom: 16px;
+    font-weight: 300;
+  }
+  .reading-body p:last-child { margin-bottom: 0; }
+  .reading-body p strong {
+    color: var(--gold-bright);
+    font-weight: 500;
+    font-style: italic;
+  }
+
+  .pull-quote {
+    border-left: 2px solid var(--gold);
+    padding: 4px 0 4px 18px;
+    margin: 20px 0;
+  }
+  .pull-quote p {
+    font-style: italic;
+    color: var(--cream) !important;
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+  }
+
+  .reading-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .meta-pill {
+    background: rgba(201, 169, 106, 0.06);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: left;
+  }
+  .meta-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--cream-muted);
+    margin-bottom: 4px;
+  }
+  .meta-value {
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    color: var(--gold-bright);
+    font-style: italic;
+  }
+
+  /* Five dimensions */
+  .dimensions-section {
+    margin-top: 8px;
+  }
+
+  .dimensions-title {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .dim-card {
+    background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 200ms ease;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .dim-card:active { transform: scale(0.99); background: var(--bg-card-elevated); }
+
+  .dim-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,106,0.15) 0%, transparent 70%);
+    border: 1px solid var(--gold-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--gold-bright);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .dim-content { flex: 1; }
+  .dim-name {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    color: var(--cream);
+    margin-bottom: 2px;
+    font-weight: 400;
+  }
+  .dim-translit {
+    font-size: 11px;
+    color: var(--cream-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .dim-meter {
+    width: 56px;
+    text-align: right;
+  }
+  .dim-meter-value {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    color: var(--gold-bright);
+    font-weight: 400;
+    line-height: 1;
+  }
+  .dim-meter-label {
+    font-size: 9px;
+    color: var(--cream-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+
+  .actions-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .actions-row > * { flex: 1; }
+
+  /* === SCREEN 5: DIMENSION DETAIL === */
+  .dim-detail-hero {
+    text-align: center;
+    margin: 20px 0 24px;
+  }
+  .dim-detail-glyph {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,106,0.2) 0%, transparent 70%);
+    border: 1px solid var(--gold-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--gold-bright);
+    font-size: 28px;
+    box-shadow: 0 0 30px rgba(201,169,106,0.15);
+  }
+
+  .dim-detail-name {
+    font-family: 'Fraunces', serif;
+    font-size: 32px;
+    color: var(--cream);
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+  .dim-detail-translit {
+    font-size: 12px;
+    color: var(--cream-muted);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .dim-score-display {
+    background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .dim-score-big {
+    font-family: 'Fraunces', serif;
+    font-size: 56px;
+    color: var(--gold-bright);
+    font-weight: 300;
+    line-height: 1;
+    font-style: italic;
+  }
+  .dim-score-out {
+    font-size: 14px;
+    color: var(--cream-muted);
+    margin-top: 4px;
+  }
+  .dim-score-bar {
+    margin-top: 16px;
+    height: 2px;
+    background: var(--line);
+    border-radius: 1px;
+    overflow: hidden;
+    position: relative;
+  }
+  .dim-score-fill {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+    border-radius: 1px;
+  }
+
+  /* === SCREEN 6: SHARE === */
+  .share-screen .screen-inner {
+    justify-content: center;
+    align-items: center;
+  }
+
+  .share-card-wrap {
+    width: 100%;
+    margin: 0 0 28px;
+  }
+
+  .share-card {
+    background:
+      radial-gradient(circle at 80% 10%, rgba(201,169,106,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 10% 90%, rgba(201,169,106,0.08) 0%, transparent 50%),
+      linear-gradient(180deg, #1a1612 0%, #0d0a07 100%);
+    border: 1px solid var(--gold-soft);
+    border-radius: 28px;
+    padding: 36px 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 0 60px rgba(201,169,106,0.1);
+  }
+
+  .share-watermark {
+    position: absolute;
+    top: 24px;
+    left: 28px;
+    font-family: 'Fraunces', serif;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  .share-watermark-r {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--cream-muted);
+  }
+
+  .share-mandala-bg {
+    position: absolute;
+    right: -60px;
+    bottom: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    opacity: 0.5;
+  }
+  .share-mandala-bg::before, .share-mandala-bg::after {
+    content: '';
+    position: absolute;
+    inset: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--line-soft);
+  }
+  .share-mandala-bg::after { inset: 60px; }
+
+  .share-content {
+    position: relative;
+    z-index: 1;
+    padding-top: 28px;
+  }
+
+  .share-quote {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 24px;
+    line-height: 1.4;
+    color: var(--cream);
+    margin: 20px 0 28px;
+    letter-spacing: 0.005em;
+  }
+  .share-quote::before {
+    content: '"';
+    font-size: 48px;
+    color: var(--gold);
+    line-height: 0;
+    margin-right: 4px;
+    vertical-align: -0.2em;
+  }
+
+  .share-attribution {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .share-names {
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    color: var(--gold-bright);
+    font-style: italic;
+  }
+
+  .share-stamp {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream-muted);
+    text-align: right;
+  }
+
+  .share-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  /* Page indicator */
+  .page-indicator {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    z-index: 200;
+  }
+  .page-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(201,169,106,0.2);
+    transition: all 300ms ease;
+  }
+  .page-dot.active {
+    background: var(--gold-bright);
+    width: 18px;
+    border-radius: 3px;
+  }
+
+  /* Floating particles for atmosphere */
+  .particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--gold-bright);
+    border-radius: 50%;
+    opacity: 0;
+    animation: drift 20s linear infinite;
+  }
+  @keyframes drift {
+    0% { opacity: 0; transform: translateY(0) translateX(0); }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.4; }
+    100% { opacity: 0; transform: translateY(-200px) translateX(40px); }
+  }
+
+  .fade-in-up {
+    animation: fadeInUp 800ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .nakshatra-band {
+    background: rgba(201, 169, 106, 0.04);
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .nakshatra-band .person-block { flex: 1; }
+  .nakshatra-band .vs {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--gold);
+    padding: 0 16px;
+    letter-spacing: 0.1em;
+  }
+  .nakshatra-band .nak-label {
+    font-size: 10px;
+    color: var(--cream-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .nakshatra-band .nak-value {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--cream);
+  }
+
+  .saved-indicator {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: rgba(20,17,14,0.95);
+    border: 1px solid var(--gold-soft);
+    backdrop-filter: blur(20px);
+    padding: 12px 24px;
+    border-radius: 100px;
+    color: var(--gold-bright);
+    font-family: 'Fraunces', serif;
+    font-size: 13px;
+    font-style: italic;
+    z-index: 999;
+    opacity: 0;
+    transition: all 400ms ease;
+  }
+  .saved-indicator.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  /* === NEW VISUAL RESULT SCREEN === */
+
+  /* Hero score wheel */
+  .score-hero {
+    position: relative;
+    margin: 0 auto;
+    width: 220px;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .score-svg .track {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 2;
+  }
+  .score-svg .progress {
+    fill: none;
+    stroke: url(#goldGrad);
+    stroke-width: 3;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px rgba(230, 199, 135, 0.5));
+  }
+
+  .score-inner {
+    text-align: center;
+    z-index: 2;
+  }
+
+  .score-eyebrow {
+    font-family: 'Fraunces', serif;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .score-number {
+    font-family: 'Fraunces', serif;
+    font-size: 68px;
+    color: var(--cream);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .score-number sup {
+    font-size: 22px;
+    color: var(--gold-bright);
+    font-style: italic;
+    font-weight: 300;
+    vertical-align: super;
+    margin-left: -2px;
+  }
+
+  .score-suffix {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--cream-muted);
+    margin-top: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Verdict line */
+  .verdict-line {
+    text-align: center;
+    padding: 0 12px;
+  }
+  .verdict-line p {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--cream);
+    font-weight: 300;
+  }
+  .verdict-line .stars {
+    color: var(--gold);
+    font-size: 10px;
+    margin: 0 8px;
+    vertical-align: 0.4em;
+  }
+
+  /* Chart confluence visualization */
+  .chart-confluence {
+    background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 18px 16px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .confluence-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+  .confluence-label {
+    font-family: 'Fraunces', serif;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .confluence-count {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--cream-muted);
+  }
+
+  .confluence-svg {
+    width: 100%;
+    height: 200px;
+    display: block;
+  }
+
+  .confluence-legend {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 6px 2px;
+    border-top: 1px solid var(--line-soft);
+    margin-top: 8px;
+  }
+  .legend-side {
+    flex: 1;
+  }
+  .legend-name {
+    font-family: 'Fraunces', serif;
+    font-size: 13px;
+    color: var(--cream);
+    margin-bottom: 1px;
+    font-style: italic;
+  }
+  .legend-sign {
+    font-size: 10px;
+    color: var(--cream-muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* Aspect chips */
+  .aspect-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 28px 8px;
+    margin: 0 -28px;
+    scrollbar-width: none;
+  }
+  .aspect-row::-webkit-scrollbar { display: none; }
+
+  .aspect-chip {
+    flex-shrink: 0;
+    background: rgba(201, 169, 106, 0.06);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 12px;
+    min-width: 124px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .aspect-chip.positive { border-color: rgba(201, 169, 106, 0.32); background: rgba(201, 169, 106, 0.08); }
+  .aspect-chip.tension { border-color: rgba(180, 100, 80, 0.22); }
+
+  .aspect-glyphs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--gold-bright);
+    font-size: 17px;
+  }
+  .aspect-glyphs .arrow {
+    color: var(--cream-muted);
+    font-size: 10px;
+    font-style: normal;
+  }
+
+  .aspect-name {
+    font-size: 10px;
+    color: var(--cream);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .aspect-quality {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--cream-muted);
+    letter-spacing: 0.02em;
+  }
+  .aspect-chip.positive .aspect-quality { color: var(--gold-bright); }
+
+  /* Pentagon radar */
+  .radar-card {
+    background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 18px 12px 12px;
+  }
+
+  .radar-header {
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .radar-svg-wrap {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .radar-svg {
+    width: 300px;
+    height: 300px;
+  }
+
+  .radar-svg .grid {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .radar-svg .grid-soft { stroke: var(--line-soft); }
+
+  .radar-svg .axis {
+    stroke: var(--line-soft);
+    stroke-width: 1;
+  }
+
+  .radar-svg .shape {
+    fill: rgba(201, 169, 106, 0.20);
+    stroke: var(--gold-bright);
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 8px rgba(230, 199, 135, 0.3));
+  }
+
+  .radar-svg .point {
+    fill: var(--gold-bright);
+    filter: drop-shadow(0 0 4px var(--gold-bright));
+  }
+
+  .radar-label {
+    position: absolute;
+    text-align: center;
+    pointer-events: none;
+  }
+  .radar-label .gly {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--gold-bright);
+    display: block;
+    line-height: 1;
+  }
+  .radar-label .lbl {
+    font-size: 9px;
+    color: var(--cream-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 2px;
+  }
+  .radar-label .val {
+    font-family: 'Fraunces', serif;
+    font-size: 11px;
+    color: var(--gold);
+    font-style: italic;
+    display: block;
+    margin-top: 1px;
+  }
+
+  /* Compact dimension list */
+  .dim-list-compact {
+    background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 4px 16px;
+  }
+
+  .dim-compact-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line-soft);
+    cursor: pointer;
+    transition: opacity 200ms ease;
+  }
+  .dim-compact-row:last-child { border-bottom: none; }
+  .dim-compact-row:active { opacity: 0.7; }
+
+  .dim-compact-arc {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .dim-compact-arc svg {
+    transform: rotate(-90deg);
+    width: 36px;
+    height: 36px;
+  }
+  .dim-compact-arc .track {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 2;
+  }
+  .dim-compact-arc .fill {
+    fill: none;
+    stroke: var(--gold-bright);
+    stroke-width: 2;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 3px rgba(230, 199, 135, 0.5));
+  }
+  .dim-compact-arc .glyph {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--gold-bright);
+  }
+
+  .dim-compact-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .dim-compact-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .dim-compact-name {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    color: var(--cream);
+    font-weight: 400;
+  }
+  .dim-compact-score {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--gold-bright);
+  }
+  .dim-compact-line {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--cream-muted);
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dim-compact-chev {
+    color: var(--gold-soft);
+    flex-shrink: 0;
+  }
+
+  /* Read full reading toggle */
+  .full-reading-toggle {
+    text-align: center;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+  .full-reading-toggle span {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--gold);
+    border-bottom: 1px solid var(--gold-soft);
+    padding-bottom: 2px;
+    letter-spacing: 0.04em;
+  }
+  .full-reading-toggle svg {
+    margin-left: 6px;
+    vertical-align: middle;
+    transition: transform 300ms ease;
+  }
+  .full-reading-toggle.open svg { transform: rotate(180deg); }
+
+  .full-reading-collapsed {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 500ms ease, opacity 400ms ease;
+    opacity: 0;
+  }
+  .full-reading-collapsed.open {
+    max-height: 2400px;
+    opacity: 1;
+  }
+
+  /* Quick-glance band */
+  .quick-meta-band {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .quick-meta-tag {
+    background: rgba(201, 169, 106, 0.06);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    padding: 5px 10px;
+    font-size: 10px;
+    color: var(--cream-dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .quick-meta-tag .dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--gold-bright);
+  }
+  .quick-meta-tag.warn .dot { background: #d97757; }
+
+  /* === Unified spacing for the result screen === */
+  .result-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .result-stack > * {
+    margin: 0 !important;
+  }
+  /* Override any internal margins on hero items */
+  .result-stack .score-hero { margin: 0 auto !important; }
+  .result-stack .pair-avatars { margin: 0 !important; }
+
+  /* Both avatars */
+  .pair-avatars {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 12px 0 16px;
+  }
+  .pair-avatars .av {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--gold-bright), var(--gold-deep));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    color: var(--bg-deepest);
+    font-size: 15px;
+    border: 1px solid var(--gold-soft);
+  }
+  .pair-avatars .amp {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--gold-bright);
+    font-size: 18px;
+  }
+  .pair-avatars .pair-name {
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    color: var(--cream-dim);
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+  <div class="lattice-bg"></div>
+  <div class="vignette"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="right">
+      <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M1 5L4 5M6 3.5L9 3.5M11 2L14 2M16 0.5L17 0.5" stroke="#f4ead5" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="0.5" y="2.5" width="13" height="7" rx="1.5" stroke="#f4ead5"/><rect x="2" y="4" width="10" height="4" rx="0.5" fill="#f4ead5"/><path d="M15 4.5V7.5" stroke="#f4ead5" stroke-linecap="round"/></svg>
+    </span>
+  </div>
+
+  <div class="saved-indicator" id="savedIndicator">✦ Reading saved to your journal</div>
+
+  <div class="screens">
+
+    <!-- ============ SCREEN 1: ENTRY ============ -->
+    <div class="screen active" id="screen-1">
+      <div class="screen-inner">
+        <div class="top-nav fade-in-up" style="animation-delay: 0ms;">
+          <div class="nav-btn" onclick="toast('Returning home')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8L10 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="nav-label">Sangam</div>
+          <div class="nav-btn" onclick="toast('Previous readings')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4H14M2 8H14M2 12H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+
+        <div class="entry-hero fade-in-up" style="animation-delay: 100ms;">
+          <h1 class="feature-name">Two charts,<br><em>one reading</em></h1>
+          <p class="feature-subtitle">A synastry reading reveals what two lives reveal when held against one another. Begin when you are ready.</p>
+        </div>
+
+        <div class="charts-tableau fade-in-up" style="animation-delay: 250ms;">
+          <div class="chart-mandala left">
+            <div class="chart-ring">
+              <div class="chart-glyph">अ</div>
+            </div>
+          </div>
+          <div class="chart-mandala right">
+            <div class="chart-ring">
+              <div class="chart-glyph">र</div>
+            </div>
+          </div>
+          <div class="confluence-mark"></div>
+        </div>
+
+        <div class="input-section fade-in-up" style="animation-delay: 400ms;">
+          <div class="section-label">You</div>
+          <div class="person-card">
+            <div class="person-avatar">A</div>
+            <div class="person-info">
+              <div class="person-name">Aanya Iyer</div>
+              <div class="person-detail">14 March 1998 · 06:42 · Bengaluru</div>
+            </div>
+          </div>
+
+          <div class="section-label" style="margin-top: 18px;">Alongside</div>
+          <div class="person-card empty" onclick="goTo(2)">
+            <div class="person-avatar">+</div>
+            <div class="person-info">
+              <div class="person-name" style="color: var(--gold-bright)">Add a person</div>
+              <div class="person-detail">Their birth details remain private to you</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="flex: 1;"></div>
+
+        <div class="fade-in-up" style="animation-delay: 600ms;">
+          <button class="primary-btn" disabled>Begin reading</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SCREEN 2: DETAILS INPUT ============ -->
+    <div class="screen" id="screen-2">
+      <div class="screen-inner">
+        <div class="top-nav">
+          <div class="nav-btn" onclick="goTo(1)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8L10 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="nav-label">Their details</div>
+          <div style="width: 38px;"></div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 24px;">
+          <h2 style="font-family: Fraunces, serif; font-size: 28px; font-weight: 400; color: var(--cream); line-height: 1.25; margin-bottom: 10px;">Whose chart shall<br>we read with yours?</h2>
+          <p style="font-size: 13px; color: var(--cream-muted); line-height: 1.6; max-width: 280px; margin: 0 auto;">Birth details remain on your device. Reva will not retain them beyond this reading.</p>
+        </div>
+
+        <div class="form-block">
+          <div class="form-row">
+            <span class="form-label">Their name</span>
+            <input class="form-input" id="partnerName" type="text" value="Rohan Mehta" />
+          </div>
+          <div class="form-row">
+            <span class="form-label">Relationship</span>
+            <input class="form-input" id="partnerRel" type="text" value="Partner" />
+          </div>
+          <div class="form-row">
+            <span class="form-label">Date of birth</span>
+            <input class="form-input" type="text" value="22 November 1996" />
+          </div>
+          <div class="form-row">
+            <span class="form-label">Time of birth</span>
+            <input class="form-input" type="text" value="14:18" />
+          </div>
+          <div class="form-row">
+            <span class="form-label">Place of birth</span>
+            <input class="form-input" type="text" value="Pune, Maharashtra" />
+          </div>
+        </div>
+
+        <div style="text-align: center; padding: 8px 16px 20px;">
+          <p style="font-family: Fraunces, serif; font-style: italic; font-size: 13px; color: var(--cream-muted); line-height: 1.6; font-weight: 300;">If you do not know their exact time, the reading will be drawn from sunrise — the wisdom remains, though some nuance softens.</p>
+        </div>
+
+        <div style="flex: 1;"></div>
+
+        <button class="primary-btn" onclick="goTo(3); startAnalysis();">Read the charts together</button>
+      </div>
+    </div>
+
+    <!-- ============ SCREEN 3: ANALYSIS ============ -->
+    <div class="screen analysis-screen" id="screen-3">
+      <div class="screen-inner">
+        <div class="analysis-mandala">
+          <div class="analysis-ring r1">
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+            <div class="tick"></div>
+          </div>
+          <div class="analysis-ring r2"></div>
+          <div class="analysis-ring r3"></div>
+          <div class="analysis-ring r4"></div>
+          <div class="analysis-center"></div>
+        </div>
+
+        <div class="analysis-text">
+          <h2 class="analysis-title">The charts are<br>finding each other</h2>
+          <p class="analysis-status" id="analysisStatus">Aligning the rashis…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SCREEN 4: THE READING (VISUAL-HEAVY) ============ -->
+    <div class="screen" id="screen-4">
+      <div class="screen-inner">
+        <div class="top-nav">
+          <div class="nav-btn" onclick="goTo(1)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8L10 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="nav-label">Reading</div>
+          <div class="nav-btn" onclick="saveReading()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 2H12C12.5523 2 13 2.44772 13 3V14L8 11L3 14V3C3 2.44772 3.44772 2 4 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+
+        <div class="result-stack">
+
+        <!-- Eyebrow + names -->
+        <div style="text-align: center;">
+          <div class="reading-eyebrow">Synastry · 25 May 2026</div>
+        </div>
+        <div class="pair-avatars">
+          <div class="av">A</div>
+          <span class="pair-name">Aanya</span>
+          <span class="amp">&</span>
+          <span class="pair-name">Rohan</span>
+          <div class="av">R</div>
+        </div>
+
+        <!-- HERO SCORE WHEEL -->
+        <div class="score-hero">
+          <svg class="score-svg" viewBox="0 0 220 220">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6b5532"/>
+                <stop offset="50%" stop-color="#e6c787"/>
+                <stop offset="100%" stop-color="#c9a96a"/>
+              </linearGradient>
+            </defs>
+            <circle class="track" cx="110" cy="110" r="100"/>
+            <circle class="progress" cx="110" cy="110" r="100"
+                    stroke-dasharray="628.3"
+                    stroke-dashoffset="139.8"/>
+          </svg>
+          <div class="score-inner">
+            <div class="score-eyebrow">Guna Milan</div>
+            <div class="score-number">28<sup>/36</sup></div>
+            <div class="score-suffix">karmic · durable</div>
+          </div>
+        </div>
+
+        <!-- Quick-glance meta -->
+        <div class="quick-meta-band">
+          <div class="quick-meta-tag"><span class="dot"></span>Gaja Kesari yoga</div>
+          <div class="quick-meta-tag"><span class="dot"></span>Saturn supports</div>
+          <div class="quick-meta-tag warn"><span class="dot"></span>Mild Mangal dosha</div>
+        </div>
+
+        <!-- Verdict line -->
+        <div class="verdict-line">
+          <p><span class="stars">✦</span>Recognition before words<span class="stars">✦</span></p>
+        </div>
+
+        <!-- CHART CONFLUENCE VISUAL -->
+        <div class="chart-confluence">
+          <div class="confluence-header">
+            <div class="confluence-label">Where the charts meet</div>
+            <div class="confluence-count">7 strong threads</div>
+          </div>
+
+          <svg class="confluence-svg" viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="threadGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#e6c787" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#e6c787" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="thread1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#e6c787" stop-opacity="0.1"/>
+                <stop offset="50%" stop-color="#e6c787" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#e6c787" stop-opacity="0.1"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Left chart ring -->
+            <g transform="translate(70, 100)">
+              <circle r="60" fill="none" stroke="rgba(201,169,106,0.18)" stroke-width="1"/>
+              <circle r="46" fill="none" stroke="rgba(201,169,106,0.08)" stroke-width="1"/>
+              <circle r="32" fill="none" stroke="rgba(201,169,106,0.08)" stroke-width="1"/>
+              <!-- Planets positioned around -->
+              <g class="planet">
+                <circle cx="0" cy="-46" r="3" fill="#e6c787"/>
+                <text x="0" y="-54" text-anchor="middle" fill="#c9a96a" font-family="Fraunces" font-style="italic" font-size="10">☽</text>
+              </g>
+              <g class="planet">
+                <circle cx="40" cy="22" r="2.5" fill="#c9a96a"/>
+                <text x="50" y="26" fill="#a08552" font-family="Fraunces" font-style="italic" font-size="9">♀</text>
+              </g>
+              <g class="planet">
+                <circle cx="-32" cy="32" r="2.5" fill="#c9a96a"/>
+                <text x="-44" y="36" fill="#a08552" font-family="Fraunces" font-style="italic" font-size="9">☿</text>
+              </g>
+              <g class="planet">
+                <circle cx="20" cy="-38" r="2" fill="#a08552"/>
+                <text x="28" y="-36" fill="#8a7e66" font-family="Fraunces" font-style="italic" font-size="8">☉</text>
+              </g>
+              <g class="planet">
+                <circle cx="-42" cy="-12" r="2" fill="#a08552"/>
+                <text x="-54" y="-8" fill="#8a7e66" font-family="Fraunces" font-style="italic" font-size="8">♂</text>
+              </g>
+              <!-- name -->
+              <text x="0" y="78" text-anchor="middle" fill="#8a7e66" font-family="Fraunces" font-style="italic" font-size="10" letter-spacing="0.1em">AANYA</text>
+            </g>
+
+            <!-- Right chart ring -->
+            <g transform="translate(270, 100)">
+              <circle r="60" fill="none" stroke="rgba(201,169,106,0.18)" stroke-width="1"/>
+              <circle r="46" fill="none" stroke="rgba(201,169,106,0.08)" stroke-width="1"/>
+              <circle r="32" fill="none" stroke="rgba(201,169,106,0.08)" stroke-width="1"/>
+              <g class="planet">
+                <circle cx="0" cy="-46" r="3" fill="#e6c787"/>
+                <text x="0" y="-54" text-anchor="middle" fill="#c9a96a" font-family="Fraunces" font-style="italic" font-size="10">☽</text>
+              </g>
+              <g class="planet">
+                <circle cx="-36" cy="20" r="2.5" fill="#c9a96a"/>
+                <text x="-48" y="24" fill="#a08552" font-family="Fraunces" font-style="italic" font-size="9">♀</text>
+              </g>
+              <g class="planet">
+                <circle cx="30" cy="34" r="2.5" fill="#c9a96a"/>
+                <text x="38" y="38" fill="#a08552" font-family="Fraunces" font-style="italic" font-size="9">☿</text>
+              </g>
+              <g class="planet">
+                <circle cx="-20" cy="-38" r="2" fill="#a08552"/>
+                <text x="-32" y="-36" fill="#8a7e66" font-family="Fraunces" font-style="italic" font-size="8">♄</text>
+              </g>
+              <g class="planet">
+                <circle cx="40" cy="-14" r="2" fill="#a08552"/>
+                <text x="46" y="-10" fill="#8a7e66" font-family="Fraunces" font-style="italic" font-size="8">☉</text>
+              </g>
+              <text x="0" y="78" text-anchor="middle" fill="#8a7e66" font-family="Fraunces" font-style="italic" font-size="10" letter-spacing="0.1em">ROHAN</text>
+            </g>
+
+            <!-- Connection threads between the charts -->
+            <g class="threads">
+              <!-- Moon to Moon (strongest) -->
+              <path d="M 70,54 Q 170,30 270,54" stroke="url(#thread1)" stroke-width="1.8" fill="none" opacity="0.9">
+                <animate attributeName="opacity" values="0.4;1;0.4" dur="4s" repeatCount="indefinite"/>
+              </path>
+              <!-- Venus to Moon -->
+              <path d="M 110,122 Q 170,90 270,54" stroke="url(#thread1)" stroke-width="1.2" fill="none" opacity="0.6">
+                <animate attributeName="opacity" values="0.3;0.8;0.3" dur="5s" repeatCount="indefinite"/>
+              </path>
+              <!-- Sun to Saturn -->
+              <path d="M 90,62 Q 180,100 250,62" stroke="url(#thread1)" stroke-width="1" fill="none" opacity="0.5">
+                <animate attributeName="opacity" values="0.2;0.6;0.2" dur="6s" repeatCount="indefinite"/>
+              </path>
+              <!-- Mercury cross -->
+              <path d="M 38,132 Q 170,170 234,134" stroke="url(#thread1)" stroke-width="0.8" fill="none" opacity="0.4">
+                <animate attributeName="opacity" values="0.2;0.5;0.2" dur="7s" repeatCount="indefinite"/>
+              </path>
+              <!-- Mars to Sun -->
+              <path d="M 28,88 Q 170,60 310,86" stroke="url(#thread1)" stroke-width="0.8" fill="none" opacity="0.4">
+                <animate attributeName="opacity" values="0.2;0.5;0.2" dur="8s" repeatCount="indefinite"/>
+              </path>
+            </g>
+
+            <!-- Center confluence point -->
+            <circle cx="170" cy="100" r="4" fill="#e6c787">
+              <animate attributeName="r" values="3;5;3" dur="3s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="170" cy="100" r="14" fill="none" stroke="#e6c787" stroke-width="0.5" opacity="0.4">
+              <animate attributeName="r" values="10;20;10" dur="3s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.5;0;0.5" dur="3s" repeatCount="indefinite"/>
+            </circle>
+          </svg>
+
+          <div class="confluence-legend">
+            <div class="legend-side">
+              <div class="legend-name">Moon in Rohini</div>
+              <div class="legend-sign">TAURUS · 4th pada</div>
+            </div>
+            <div class="legend-side" style="text-align: right;">
+              <div class="legend-name">Moon in Anuradha</div>
+              <div class="legend-sign">SCORPIO · 2nd pada</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KEY ASPECTS - horizontal scroll -->
+        <div class="aspect-group">
+          <div class="reading-eyebrow" style="text-align: center; margin-bottom: 10px;">Key Aspects</div>
+          <div class="aspect-row">
+            <div class="aspect-chip positive">
+              <div class="aspect-glyphs">☽ <span class="arrow">↔</span> ☽</div>
+              <div class="aspect-name">Moon × Moon</div>
+              <div class="aspect-quality">Deep recognition</div>
+            </div>
+            <div class="aspect-chip positive">
+              <div class="aspect-glyphs">♄ <span class="arrow">→</span> 7H</div>
+              <div class="aspect-name">Saturn · 7th</div>
+              <div class="aspect-quality">Lasting bond</div>
+            </div>
+            <div class="aspect-chip positive">
+              <div class="aspect-glyphs">♀ <span class="arrow">↔</span> ☽</div>
+              <div class="aspect-name">Venus × Moon</div>
+              <div class="aspect-quality">Tender</div>
+            </div>
+            <div class="aspect-chip tension">
+              <div class="aspect-glyphs">♂ <span class="arrow">∠</span> ☿</div>
+              <div class="aspect-name">Mars × Mercury</div>
+              <div class="aspect-quality">Pace mismatch</div>
+            </div>
+            <div class="aspect-chip">
+              <div class="aspect-glyphs">☉ <span class="arrow">△</span> ♃</div>
+              <div class="aspect-name">Sun trine Jupiter</div>
+              <div class="aspect-quality">Shared meaning</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PENTAGON RADAR -->
+        <div class="radar-card">
+          <div class="radar-header">
+            <div class="reading-eyebrow">The Five Dimensions</div>
+          </div>
+          <div class="radar-svg-wrap">
+            <svg class="radar-svg" viewBox="-150 -150 300 300">
+              <!-- Grid pentagons -->
+              <polygon class="grid-soft grid" points="0,-120 114.13,-37.08 70.53,97.08 -70.53,97.08 -114.13,-37.08"/>
+              <polygon class="grid-soft grid" points="0,-96 91.31,-29.66 56.43,77.66 -56.43,77.66 -91.31,-29.66"/>
+              <polygon class="grid-soft grid" points="0,-72 68.48,-22.25 42.32,58.25 -42.32,58.25 -68.48,-22.25"/>
+              <polygon class="grid-soft grid" points="0,-48 45.65,-14.83 28.21,38.83 -28.21,38.83 -45.65,-14.83"/>
+              <polygon class="grid-soft grid" points="0,-24 22.83,-7.42 14.11,19.42 -14.11,19.42 -22.83,-7.42"/>
+
+              <!-- Axes -->
+              <line class="axis" x1="0" y1="0" x2="0" y2="-120"/>
+              <line class="axis" x1="0" y1="0" x2="114.13" y2="-37.08"/>
+              <line class="axis" x1="0" y1="0" x2="70.53" y2="97.08"/>
+              <line class="axis" x1="0" y1="0" x2="-70.53" y2="97.08"/>
+              <line class="axis" x1="0" y1="0" x2="-114.13" y2="-37.08"/>
+
+              <!-- Data polygon: Mansik 7.4, Bhavnik 8.6, Vyavharik 6.9, Adhyatmik 9.1, Sharirik 7.8 -->
+              <!-- 120 = 10. So values scaled: 88.8, 103.2, 82.8, 109.2, 93.6 -->
+              <polygon class="shape"
+                points="0,-88.8 98.10,-31.88 48.66,66.97 -64.21,88.39 -88.97,-28.91"/>
+
+              <!-- Data points -->
+              <circle class="point" cx="0" cy="-88.8" r="4"/>
+              <circle class="point" cx="98.10" cy="-31.88" r="4"/>
+              <circle class="point" cx="48.66" cy="66.97" r="4"/>
+              <circle class="point" cx="-64.21" cy="88.39" r="4"/>
+              <circle class="point" cx="-88.97" cy="-28.91" r="4"/>
+            </svg>
+
+            <!-- Pentagon labels -->
+            <div class="radar-label" style="top: 6px; left: 50%; transform: translateX(-50%);">
+              <span class="gly">म</span>
+              <span class="lbl">Mansik</span>
+              <span class="val">7.4</span>
+            </div>
+            <div class="radar-label" style="top: 100px; right: 4px;">
+              <span class="gly">भ</span>
+              <span class="lbl">Bhavnik</span>
+              <span class="val">8.6</span>
+            </div>
+            <div class="radar-label" style="bottom: 14px; right: 38px;">
+              <span class="gly">व</span>
+              <span class="lbl">Vyavharik</span>
+              <span class="val">6.9</span>
+            </div>
+            <div class="radar-label" style="bottom: 14px; left: 38px;">
+              <span class="gly">श</span>
+              <span class="lbl">Sharirik</span>
+              <span class="val">7.8</span>
+            </div>
+            <div class="radar-label" style="top: 100px; left: 4px;">
+              <span class="gly">अ</span>
+              <span class="lbl">Adhyatmik</span>
+              <span class="val">9.1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- HIGHLIGHT QUOTE - the one sentence -->
+        <div class="highlight-quote">
+          <p>This connection will not be light. But it has the quality of something that lasts when tended to carefully.</p>
+        </div>
+
+        <!-- COMPACT DIMENSION LIST - each tappable, one line of reading -->
+        <div class="dim-list-compact">
+          <div class="dim-compact-row" onclick="openDim('adhyatmik')">
+            <div class="dim-compact-arc">
+              <svg viewBox="0 0 36 36">
+                <circle class="track" cx="18" cy="18" r="14"/>
+                <circle class="fill" cx="18" cy="18" r="14"
+                        stroke-dasharray="87.96" stroke-dashoffset="7.92"/>
+              </svg>
+              <div class="glyph">अ</div>
+            </div>
+            <div class="dim-compact-info">
+              <div class="dim-compact-top">
+                <span class="dim-compact-name">Adhyatmik</span>
+                <span class="dim-compact-score">9.1</span>
+              </div>
+              <div class="dim-compact-line">Old recognition — a meeting already in motion</div>
+            </div>
+            <svg class="dim-compact-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2L8 6L4 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <div class="dim-compact-row" onclick="openDim('bhavnik')">
+            <div class="dim-compact-arc">
+              <svg viewBox="0 0 36 36">
+                <circle class="track" cx="18" cy="18" r="14"/>
+                <circle class="fill" cx="18" cy="18" r="14"
+                        stroke-dasharray="87.96" stroke-dashoffset="12.31"/>
+              </svg>
+              <div class="glyph">भ</div>
+            </div>
+            <div class="dim-compact-info">
+              <div class="dim-compact-top">
+                <span class="dim-compact-name">Bhavnik</span>
+                <span class="dim-compact-score">8.6</span>
+              </div>
+              <div class="dim-compact-line">Emotional weather meets emotional depth</div>
+            </div>
+            <svg class="dim-compact-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2L8 6L4 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <div class="dim-compact-row" onclick="openDim('sharirik')">
+            <div class="dim-compact-arc">
+              <svg viewBox="0 0 36 36">
+                <circle class="track" cx="18" cy="18" r="14"/>
+                <circle class="fill" cx="18" cy="18" r="14"
+                        stroke-dasharray="87.96" stroke-dashoffset="19.35"/>
+              </svg>
+              <div class="glyph">श</div>
+            </div>
+            <div class="dim-compact-info">
+              <div class="dim-compact-top">
+                <span class="dim-compact-name">Sharirik</span>
+                <span class="dim-compact-score">7.8</span>
+              </div>
+              <div class="dim-compact-line">Slow heat — the durable kind of pull</div>
+            </div>
+            <svg class="dim-compact-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2L8 6L4 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <div class="dim-compact-row" onclick="openDim('mansik')">
+            <div class="dim-compact-arc">
+              <svg viewBox="0 0 36 36">
+                <circle class="track" cx="18" cy="18" r="14"/>
+                <circle class="fill" cx="18" cy="18" r="14"
+                        stroke-dasharray="87.96" stroke-dashoffset="22.87"/>
+              </svg>
+              <div class="glyph">म</div>
+            </div>
+            <div class="dim-compact-info">
+              <div class="dim-compact-top">
+                <span class="dim-compact-name">Mansik</span>
+                <span class="dim-compact-score">7.4</span>
+              </div>
+              <div class="dim-compact-line">Different roads to the same understanding</div>
+            </div>
+            <svg class="dim-compact-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2L8 6L4 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <div class="dim-compact-row" onclick="openDim('vyavharik')">
+            <div class="dim-compact-arc">
+              <svg viewBox="0 0 36 36">
+                <circle class="track" cx="18" cy="18" r="14"/>
+                <circle class="fill" cx="18" cy="18" r="14"
+                        stroke-dasharray="87.96" stroke-dashoffset="27.27"/>
+              </svg>
+              <div class="glyph">व</div>
+            </div>
+            <div class="dim-compact-info">
+              <div class="dim-compact-top">
+                <span class="dim-compact-name">Vyavharik</span>
+                <span class="dim-compact-score">6.9</span>
+              </div>
+              <div class="dim-compact-line">Daily rhythms ask for translation</div>
+            </div>
+            <svg class="dim-compact-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2L8 6L4 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+
+        <!-- Full reading - collapsible -->
+        <div class="full-reading-group">
+          <div class="full-reading-toggle" id="readingToggle" onclick="toggleFullReading()">
+            <span>Read the full reading</span>
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 4L5 7L8 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <div class="full-reading-collapsed" id="fullReading">
+            <div class="reading-body">
+              <p>Your Moon sits in <strong>Rohini</strong>. His in <strong>Anuradha</strong>. There is genuine recognition between these two nakshatras — both understand the language of devotion, though one expresses it through beauty and the other through perseverance.</p>
+
+              <p>The tension lives in how each of you defines safety. You build it through presence — through the home you make, the small comforts you offer, the way you remember what someone likes in their tea. He builds it through depth — through commitment to the long arc, the discipline of staying, the friends he has held for twenty years.</p>
+
+              <p>You will sometimes feel he is withholding. He will sometimes feel you are asking him to perform a softness that he reaches more slowly. Neither is true. You are simply moving toward each other from different doors of the same house.</p>
+
+              <p>His Saturn touches your seventh house with a steady hand. This is rare. It suggests a relationship that does not depend on chemistry alone to survive — and that, in time, may become the most reliable thing in either of your lives.</p>
+
+              <p>Move slowly. Speak plainly. Let him be quiet without translating it as distance.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button class="secondary-btn" onclick="goTo(6)">Share a passage</button>
+          <button class="primary-btn" style="font-size: 13px; padding: 16px;" onclick="toast('Opening conversation with Reva')">Ask Reva</button>
+        </div>
+
+        </div><!-- /result-stack -->
+
+        <div style="height: 24px;"></div>
+      </div>
+    </div>
+
+    <!-- ============ SCREEN 5: DIMENSION DETAIL ============ -->
+    <div class="screen" id="screen-5">
+      <div class="screen-inner">
+        <div class="top-nav">
+          <div class="nav-btn" onclick="goTo(4)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8L10 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="nav-label">Dimension</div>
+          <div style="width: 38px;"></div>
+        </div>
+
+        <div class="dim-detail-hero">
+          <div class="dim-detail-glyph" id="dimGlyph">भ</div>
+          <h2 class="dim-detail-name" id="dimName">Bhavnik</h2>
+          <div class="dim-detail-translit" id="dimSubtitle">The emotional confluence</div>
+        </div>
+
+        <div class="dim-score-display">
+          <div class="dim-score-big" id="dimScore">8.6</div>
+          <div class="dim-score-out">out of ten</div>
+          <div class="dim-score-bar">
+            <div class="dim-score-fill" id="dimFill" style="width: 86%;"></div>
+          </div>
+        </div>
+
+        <div class="reading-body">
+          <p id="dimPara1">There is an old quality to the way your emotions find each other. Her Venus in Pisces meets his Moon in Anuradha with an immediate softness — a sense, on both sides, of having been recognized rather than discovered.</p>
+
+          <div class="pull-quote">
+            <p id="dimQuote">She feels safest when held without being interpreted. He loves most clearly when given the time to arrive at his own warmth.</p>
+          </div>
+
+          <p id="dimPara2">The work is in pacing. Her emotional weather changes more visibly than his; his runs deeper and slower. When she is moved, she shows it. When he is moved, he holds it carefully until he is sure of its shape. Mistake either for the other and small wounds accumulate.</p>
+
+          <p id="dimPara3">In moments of strain, return to the most ordinary kindnesses. This dimension does not need grand repair — only steadiness, and the trust that the other is still there beneath the silence.</p>
+        </div>
+
+        <button class="secondary-btn" onclick="goTo(4)">Return to the reading</button>
+        <div style="height: 20px;"></div>
+      </div>
+    </div>
+
+    <!-- ============ SCREEN 6: SHARE ============ -->
+    <div class="screen share-screen" id="screen-6">
+      <div class="screen-inner">
+        <div class="top-nav">
+          <div class="nav-btn" onclick="goTo(4)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="nav-label">Share a passage</div>
+          <div style="width: 38px;"></div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 18px;">
+          <p style="font-family: Fraunces, serif; font-style: italic; font-size: 14px; color: var(--cream-muted); line-height: 1.6; font-weight: 300; max-width: 290px; margin: 0 auto;">Some readings ask to be kept. Others ask to be sent to the person they were about.</p>
+        </div>
+
+        <div class="share-card-wrap">
+          <div class="share-card">
+            <div class="share-watermark">Sangam</div>
+            <div class="share-watermark-r">25 · 05 · 26</div>
+            <div class="share-mandala-bg"></div>
+
+            <div class="share-content">
+              <div class="share-quote">
+                This connection will not be light. But it has the quality of something that lasts when tended to carefully.
+              </div>
+
+              <div class="share-attribution">
+                <div class="share-names">Aanya & Rohan</div>
+                <div class="share-stamp">A synastry<br>reading · Reva</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="share-actions">
+          <button class="secondary-btn" onclick="toast('Saved as image')">Save image</button>
+          <button class="primary-btn" style="font-size: 13px; padding: 16px;" onclick="toast('Sent privately')">Send to Rohan</button>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <button class="secondary-btn" style="font-size: 12px; padding: 14px;" onclick="toast('Opening share sheet')">Share to story</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="page-indicator">
+    <div class="page-dot active" data-screen="1"></div>
+    <div class="page-dot" data-screen="2"></div>
+    <div class="page-dot" data-screen="3"></div>
+    <div class="page-dot" data-screen="4"></div>
+    <div class="page-dot" data-screen="5"></div>
+    <div class="page-dot" data-screen="6"></div>
+  </div>
+</div>
+
+<script>
+  // Particle generation
+  function makeParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.top = Math.random() * 100 + 20 + '%';
+      p.style.animationDelay = Math.random() * 20 + 's';
+      p.style.animationDuration = (15 + Math.random() * 10) + 's';
+      container.appendChild(p);
+    }
+  }
+  makeParticles();
+
+  // Screen navigation
+  let currentScreen = 1;
+  function goTo(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + n).classList.add('active');
+    document.querySelectorAll('.page-dot').forEach(d => d.classList.remove('active'));
+    document.querySelector(`.page-dot[data-screen="${n}"]`).classList.add('active');
+    currentScreen = n;
+    // scroll inner to top
+    const inner = document.querySelector('#screen-' + n + ' .screen-inner');
+    if (inner) inner.scrollTop = 0;
+  }
+
+  // Page dot taps
+  document.querySelectorAll('.page-dot').forEach(d => {
+    d.addEventListener('click', () => {
+      const n = parseInt(d.dataset.screen);
+      if (n === 3) { goTo(3); startAnalysis(); }
+      else goTo(n);
+    });
+  });
+
+  // Analysis animation
+  const statuses = [
+    'Aligning the rashis…',
+    'Reading the Moon in Rohini…',
+    'Listening for Venus in dialogue…',
+    'Examining the nakshatra exchange…',
+    'Tracing the karmic threads…',
+    'Reva is composing your reading…'
+  ];
+
+  let analysisRunning = false;
+  function startAnalysis() {
+    if (analysisRunning) return;
+    analysisRunning = true;
+    const el = document.getElementById('analysisStatus');
+    let i = 0;
+    el.textContent = statuses[0];
+    const interval = setInterval(() => {
+      el.style.opacity = '0';
+      setTimeout(() => {
+        i++;
+        if (i >= statuses.length) {
+          clearInterval(interval);
+          setTimeout(() => {
+            analysisRunning = false;
+            goTo(4);
+          }, 600);
+          return;
+        }
+        el.textContent = statuses[i];
+        el.style.opacity = '1';
+      }, 400);
+    }, 1400);
+  }
+
+  // Dimension detail content
+  const dimensions = {
+    mansik: {
+      glyph: 'म',
+      name: 'Mansik',
+      subtitle: 'How your minds meet',
+      score: '7.4',
+      fill: '74%',
+      p1: 'You think in images; he thinks in systems. Her Mercury in Pisces reaches for metaphor and feel. His Mercury in Scorpio reaches for the underneath of things — what is unsaid, what is structurally true.',
+      quote: 'When you talk well, you arrive at the same understanding by entirely different roads.',
+      p2: 'Conversations between you will often be slow at the start and then surprisingly deep. He needs a few minutes before he opens; she fills space before she has decided what she means. Once both have settled, the exchange becomes unusually honest.',
+      p3: 'Avoid arguing through text. Both of you read into silences that were not there. Speak aloud, even when it is uncomfortable.'
+    },
+    bhavnik: {
+      glyph: 'भ',
+      name: 'Bhavnik',
+      subtitle: 'How your hearts move',
+      score: '8.6',
+      fill: '86%',
+      p1: 'There is an old quality to the way your emotions find each other. Her Venus in Pisces meets his Moon in Anuradha with an immediate softness — a sense, on both sides, of having been recognized rather than discovered.',
+      quote: 'She feels safest when held without being interpreted. He loves most clearly when given the time to arrive at his own warmth.',
+      p2: 'The work is in pacing. Her emotional weather changes more visibly than his; his runs deeper and slower. When she is moved, she shows it. When he is moved, he holds it carefully until he is sure of its shape. Mistake either for the other and small wounds accumulate.',
+      p3: 'In moments of strain, return to the most ordinary kindnesses. This dimension does not need grand repair — only steadiness, and the trust that the other is still there beneath the silence.'
+    },
+    vyavharik: {
+      glyph: 'व',
+      name: 'Vyavharik',
+      subtitle: 'How daily lives fit',
+      score: '6.9',
+      fill: '69%',
+      p1: 'The practical rhythms of your lives will need attention. Her Mars asks for spontaneity; his Saturn asks for plan. Neither is wrong, but the friction is real and worth naming early rather than late.',
+      quote: 'Build the calendar together. Build the budget together. The romance can stay sacred only when the logistics are not contested ground.',
+      p2: 'Money will be a longer conversation than either of you expects. His instinct is to save quietly; hers is to spend on the people she loves. Both are forms of generosity, but they will read as criticism unless translated.',
+      p3: 'Domestic life rewards you when you divide by temperament rather than by tradition. Let each of you take what you are naturally drawn to. The household runs lighter that way.'
+    },
+    adhyatmik: {
+      glyph: 'अ',
+      name: 'Adhyatmik',
+      subtitle: 'What this is here to teach',
+      score: '9.1',
+      fill: '91%',
+      p1: 'The strongest dimension between you is the one neither of you can fully name. Ketu in your seventh house and his ninth suggest a meeting that has happened before, in a form neither of you remembers but both recognize.',
+      quote: 'This is not a relationship you chose. It is one that arrived already in motion, and asked to be honored.',
+      p2: 'There is something the relationship is here to complete. Old patterns will surface — inherited ones, ancestral ones, ways of loving that were never yours but were given to you. Together, you will be asked to set some of them down.',
+      p3: 'Do not be surprised if this connection feels like work in the deepest sense. The work is not punishment. It is the slow making of two souls into a more honest version of themselves.'
+    },
+    sharirik: {
+      glyph: 'श',
+      name: 'Sharirik',
+      subtitle: 'Drawn together at the body',
+      score: '7.8',
+      fill: '78%',
+      p1: 'The physical attraction between you is steady rather than electric — which, with time, is the more durable kind. Mars and Venus in supportive aspect; a slow heat rather than a sudden flame.',
+      quote: 'The body remembers what the mind tries to argue with. Trust it when it tells you to come closer.',
+      p2: 'Touch matters more here than in most pairings. Even outside of intimacy, the small contact of a hand on the back, a foot against a foot under the table, will do quiet work in keeping you both calm with each other.',
+      p3: 'Periods of distance will affect this dimension first. Be deliberate about returning to physical presence after travel, after arguments, after long weeks. The body knits the rest back together when given the chance.'
+    }
+  };
+
+  function openDim(key) {
+    const d = dimensions[key];
+    document.getElementById('dimGlyph').textContent = d.glyph;
+    document.getElementById('dimName').textContent = d.name;
+    document.getElementById('dimSubtitle').textContent = d.subtitle;
+    document.getElementById('dimScore').textContent = d.score;
+    document.getElementById('dimFill').style.width = d.fill;
+    document.getElementById('dimPara1').textContent = d.p1;
+    document.getElementById('dimQuote').textContent = d.quote;
+    document.getElementById('dimPara2').textContent = d.p2;
+    document.getElementById('dimPara3').textContent = d.p3;
+    goTo(5);
+  }
+
+  function saveReading() {
+    const t = document.getElementById('savedIndicator');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('savedIndicator');
+    t.textContent = '✦ ' + msg;
+    t.classList.add('show');
+    setTimeout(() => {
+      t.classList.remove('show');
+      setTimeout(() => { t.textContent = '✦ Reading saved to your journal'; }, 400);
+    }, 1800);
+  }
+
+  function toggleFullReading() {
+    const toggle = document.getElementById('readingToggle');
+    const reading = document.getElementById('fullReading');
+    const span = toggle.querySelector('span');
+    toggle.classList.toggle('open');
+    reading.classList.toggle('open');
+    span.textContent = toggle.classList.contains('open') ? 'Hide the full reading' : 'Read the full reading';
+  }
+
+  // Enable the begin button when person 2 is "added" — for the demo, after visiting screen 2
+  let personAdded = false;
+  document.querySelectorAll('#screen-2 .primary-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      personAdded = true;
+      const nameInput = document.getElementById('partnerName');
+      const relInput = document.getElementById('partnerRel');
+      const empty = document.querySelector('#screen-1 .person-card.empty');
+      if (empty && nameInput) {
+        empty.classList.remove('empty');
+        empty.innerHTML = `
+          <div class="person-avatar" style="background: radial-gradient(circle at 30% 30%, var(--gold-bright), var(--gold-deep)); border: none; color: var(--bg-deepest);">R</div>
+          <div class="person-info">
+            <div class="person-name">${nameInput.value || 'Rohan Mehta'}</div>
+            <div class="person-detail">22 Nov 1996 · 14:18 · Pune</div>
+          </div>
+        `;
+        empty.onclick = null;
+      }
+      const btn = document.querySelector('#screen-1 .primary-btn');
+      if (btn) { btn.disabled = false; btn.onclick = () => { goTo(3); startAnalysis(); }; }
+    });
+  });
+</script>
+</body>
+</html>
